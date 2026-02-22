@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Tikety{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <h1 style="margin: 0; color: var(--primary);">Tikety</h1>
+    {% if user.role != 'client' %}
+        <a href="/tickets/create/" class="btn btn-primary">+ Nový tiket</a>
+    {% endif %}
+</div>
+
+<!-- Filtry -->
+<div class="card" style="margin-bottom: 24px;">
+    <form method="get" style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center;">
+        <div style="flex: 1; min-width: 250px;">
+            <input type="text" name="q" placeholder="Hledat v tiketech..." value="{{ request.GET.q }}" style="width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit;">
+        </div>
+
+        <select name="status" style="padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit;">
+            <option value="">Všechny stavy</option>
+            {% for value, label in statuses %}
+                <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="priority" style="padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit;">
+            <option value="">Všechny priority</option>
+            {% for value, label in priorities %}
+                <option value="{{ value }}" {% if request.GET.priority == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="btn btn-primary">Filtrovat</button>
+    </form>
+</div>
+
+<!-- Seznam tiketů -->
+{% if tickets %}
+    <div style="overflow-x: auto;">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Název</th>
+                    {% if user.role != 'client' %}
+                        <th>Autor</th>
+                    {% endif %}
+                    <th>Priorita</th>
+                    <th>Stav</th>
+                    {% if user.role != 'client' %}
+                        <th>Přiřazeno</th>
+                    {% endif %}
+                    <th>Vytvořeno</th>
+                    <th>Akce</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in tickets %}
+                    <tr>
+                        <td><strong>#{{ ticket.pk }}</strong></td>
+                        <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis;">{{ ticket.title }}</td>
+                        {% if user.role != 'client' %}
+                            <td>{{ ticket.created_by.username }}</td>
+                        {% endif %}
+                        <td>
+                            <span class="badge priority-{{ ticket.priority }}">
+                                {{ ticket.get_priority_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge status-{{ ticket.status }}">
+                                {{ ticket.get_status_display }}
+                            </span>
+                        </td>
+                        {% if user.role != 'client' %}
+                            <td>{{ ticket.assigned_to.username|default:"—" }}</td>
+                        {% endif %}
+                        <td style="white-space: nowrap;">{{ ticket.created_at|date:"d.m.Y H:i" }}</td>
+                        <td>
+                            <a href="/tickets/{{ ticket.pk }}/" class="btn btn-secondary btn-sm">Detail</a>
+                            {% if user.role in 'technician,admin' %}
+                                <a href="/tickets/{{ ticket.pk }}/edit/" class="btn btn-secondary btn-sm">Upravit</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="card">
+        <div class="empty-state">
+            <h3>Žádné tikety</h3>
+            <p>Nepodařilo se najít žádné tikety dle vašich kritérií.</p>
+            {% if user.role == 'client' %}
+                <a href="/tickets/create/" class="btn btn-primary">Vytvořit nový tiket</a>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

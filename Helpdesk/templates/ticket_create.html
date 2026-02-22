@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Nový tiket{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px;">
+    <h1 style="color: var(--primary); margin-bottom: 24px;">Vytvořit nový tiket</h1>
+
+    <div class="card">
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="title">Název tiketu *</label>
+                <input type="text" id="title" name="title" required placeholder="Krátký název problému...">
+            </div>
+
+            <div class="form-group">
+                <label for="description">Popis problému *</label>
+                <textarea id="description" name="description" required placeholder="Popište prosím svůj problém detailně..."></textarea>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label for="priority">Priorita</label>
+                    <select id="priority" name="priority">
+                        <option value="low">Nízká</option>
+                        <option value="medium" selected>Střední</option>
+                        <option value="high">Vysoká</option>
+                        <option value="urgent">Urgentní</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Kategorie</label>
+                    <select id="category" name="category">
+                        <option value="">Nevybráno</option>
+                        {% for category in categories %}
+                            <option value="{{ category.pk }}">{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-top: 24px;">
+                <button type="submit" class="btn btn-primary">Vytvořit tiket</button>
+                <a href="/tickets/" class="btn btn-secondary">Zpět na seznam</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card" style="margin-top: 24px; background: linear-gradient(135deg, rgba(108, 92, 231, 0.05), rgba(85, 230, 193, 0.05));">
+        <h3 style="color: var(--primary); margin-top: 0;">💡 Tipy pro lepší komunikaci</h3>
+        <ul style="margin: 0; padding-left: 20px; color: #636e72;">
+            <li style="margin-bottom: 8px;"><strong>Buďte specifičtí:</strong> Popište co nejpodrobněji svůj problém</li>
+            <li style="margin-bottom: 8px;"><strong>Včasnost:</strong> Čím dříve nahlásíte problém, tím dříve ho vyřešíme</li>
+            <li style="margin-bottom: 8px;"><strong>Priorita:</strong> Vyberte realistickou prioritu pro váš problém</li>
+            <li><strong>Follow-up:</strong> Technické týmy mohou položit dodatečné otázky</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

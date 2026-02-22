@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Tiket #{{ ticket.pk }}{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <div>
+        <h1 style="margin: 0 0 8px 0; color: var(--primary);">{{ ticket.title }}</h1>
+        <p style="margin: 0; color: #636e72;">Tiket #{{ ticket.pk }} • Vytvořeno {{ ticket.created_at|date:"d.m.Y H:i" }}</p>
+    </div>
+    {% if user.role in 'technician,admin' %}
+        <a href="/tickets/{{ ticket.pk }}/edit/" class="btn btn-primary">Upravit</a>
+    {% endif %}
+</div>
+
+<!-- Informace o tiketu -->
+<div class="grid" style="grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 24px;">
+    <!-- Detail -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Popis</h3>
+        </div>
+        <p>{{ ticket.description }}</p>
+
+        {% if ticket.category %}
+            <div style="margin-top: 16px;">
+                <strong>Kategorie:</strong> <span class="badge badge-primary">{{ ticket.category.name }}</span>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Status a metadata -->
+    <div class="card">
+        <div style="margin-bottom: 16px;">
+            <strong style="display: block; margin-bottom: 6px; font-size: 12px; color: #636e72; text-transform: uppercase;">Stav</strong>
+            <span class="badge status-{{ ticket.status }}" style="font-size: 14px; padding: 8px 12px;">
+                {{ ticket.get_status_display }}
+            </span>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+            <strong style="display: block; margin-bottom: 6px; font-size: 12px; color: #636e72; text-transform: uppercase;">Priorita</strong>
+            <span class="badge priority-{{ ticket.priority }}" style="font-size: 14px; padding: 8px 12px;">
+                {{ ticket.get_priority_display }}
+            </span>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+            <strong style="display: block; margin-bottom: 6px; font-size: 12px; color: #636e72; text-transform: uppercase;">Autor</strong>
+            <p style="margin: 0;">{{ ticket.created_by.get_full_name|default:ticket.created_by.username }}</p>
+        </div>
+
+        {% if ticket.assigned_to %}
+            <div style="margin-bottom: 16px;">
+                <strong style="display: block; margin-bottom: 6px; font-size: 12px; color: #636e72; text-transform: uppercase;">Přiřazeno</strong>
+                <p style="margin: 0;">{{ ticket.assigned_to.get_full_name|default:ticket.assigned_to.username }}</p>
+            </div>
+        {% endif %}
+
+        {% if ticket.resolved_at %}
+            <div>
+                <strong style="display: block; margin-bottom: 6px; font-size: 12px; color: #636e72; text-transform: uppercase;">Vyřešeno</strong>
+                <p style="margin: 0;">{{ ticket.resolved_at|date:"d.m.Y H:i" }}</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Komunikace / Messages -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Komunikace ({{ ticket.messages.count }})</h3>
+    </div>
+
+    <!-- Thread zpráv -->
+    <div style="max-height: 400px; overflow-y: auto; margin-bottom: 20px; padding: 16px; background: var(--bg); border-radius: 8px;">
+        {% if ticket.messages %}
+            {% for message in messages %}
+                <div style="margin-bottom: 16px; padding: 12px; background: white; border-radius: 8px; border-left: 3px solid {% if message.user.role == 'technician' %}var(--primary){% else %}var(--secondary){% endif %};">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <strong>{{ message.user.get_full_name|default:message.user.username }}</strong>
+                        <span style="font-size: 12px; color: #636e72;">{{ message.created_at|date:"d.m.Y H:i" }}</span>
+                    </div>
+                    <p style="margin: 0; color: var(--dark); word-wrap: break-word;">{{ message.message }}</p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p style="text-align: center; color: #636e72;">Zatím žádné zprávy.</p>
+        {% endif %}
+    </div>
+
+    <!-- Form pro novou zprávu -->
+    {% if ticket.status != 'closed' %}
+        <form method="post" style="display: none;" id="reply-form">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="message">Odpovědět</label>
+                <textarea id="message" name="message" placeholder="Napište svou zprávu..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Odeslat zprávu</button>
+        </form>
+
+        <div style="border-top: 1px solid var(--border); padding-top: 16px; margin-top: 16px;">
+            <h4 style="margin-bottom: 12px;">Přidat zprávu</h4>
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="message">Vaše zpráva</label>
+                    <textarea id="message" name="message" placeholder="Napište svou zprávu..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Odeslat zprávu</button>
+            </form>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            Tiket je uzavřen. Další zprávy nejsou možné.
+        </div>
+    {% endif %}
+</div>
+
+<!-- Timeline historie -->
+{% if ticket.history.all %}
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Historie</h3>
+        </div>
+
+        <div style="position: relative; padding-left: 48px;">
+            {% for event in ticket.history.all %}
+                <div style="position: relative; margin-bottom: 24px;">
+                    <div style="position: absolute; left: -48px; width: 32px; height: 32px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 50%; border: 4px solid white; display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                        📝
+                    </div>
+                    <div>
+                        <strong>{{ event.field_name }}</strong> se změnilo z <code style="background: var(--bg); padding: 2px 6px; border-radius: 4px;">{{ event.old_value|default:"—" }}</code> na <code style="background: var(--bg); padding: 2px 6px; border-radius: 4px;">{{ event.new_value }}</code>
+                        {% if event.note %}<br><em style="color: #636e72;">{{ event.note }}</em>{% endif %}
+                    </div>
+                    <p style="margin: 4px 0 0; font-size: 12px; color: #636e72;">{{ event.created_at|date:"d.m.Y H:i" }} • {{ event.changed_by.username }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

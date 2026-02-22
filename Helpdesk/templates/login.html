@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Přihlášení{% endblock %}
+
+{% block login_content %}
+<div class="hero">
+    <div class="hero-card">
+        <span class="hero-badge">PŘIHLÁŠENÍ</span>
+        <h1>Přihlaste se</h1>
+        <p>Přihlaste se ke svému účtu helpdesku.</p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="username">Uživatelské jméno</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Heslo</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Přihlásit se</button>
+
+            <p style="text-align: center; margin-top: 20px; color: #636e72;">
+                Nemáte účet? <a href="/register/" style="color: var(--primary); font-weight: 600; text-decoration: none;">Zaregistrujte se</a>
+            </p>
+        </form>
+
+        {% if form.non_field_errors %}
+            <div style="margin-top: 16px; padding: 12px; background: rgba(214, 48, 49, 0.1); border-radius: 8px; color: var(--danger); font-size: 14px;">
+                {{ form.non_field_errors.0 }}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

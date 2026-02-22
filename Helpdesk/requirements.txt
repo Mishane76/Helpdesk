@@ -1,0 +1,23 @@
+# Core
+Django>=5.0,<6.0
+djangorestframework>=3.15
+djangorestframework-simplejwt>=5.3.2
+
+# Database & ORM
+django-filter>=24.2
+
+# File handling
+Pillow>=10.4
+
+# Configuration
+python-dotenv>=1.0
+
+# API & Security
+django-cors-headers>=4.3
+
+# Static files
+whitenoise>=6.6
+
+# Production
+gunicorn>=22.0
+psycopg[binary]>=3.2

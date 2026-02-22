@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Technik{% endblock %}
+
+{% block content %}
+<h1 style="color: var(--primary); margin-bottom: 24px;">Technický Dashboard</h1>
+
+<!-- Stats -->
+<div class="grid grid-2">
+    <div class="card" style="border-left: 4px solid #0984e3;">
+        <p style="margin: 0; color: #636e72; font-size: 14px;">Přiřazeno mně</p>
+        <h2 style="margin: 8px 0 0; color: #0984e3; font-size: 36px;">{{ open }}</h2>
+    </div>
+
+    <div class="card" style="border-left: 4px solid var(--secondary);">
+        <p style="margin: 0; color: #636e72; font-size: 14px;">Vyřešeno</p>
+        <h2 style="margin: 8px 0 0; color: var(--secondary); font-size: 36px;">{{ resolved }}</h2>
+    </div>
+</div>
+
+<!-- Assigned tickets -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Moje přiřazené tikety</h3>
+        <a href="/tickets/" class="btn btn-secondary btn-sm">Zobrazit všechny</a>
+    </div>
+
+    {% if assigned %}
+        <div style="overflow-x: auto;">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Název</th>
+                        <th>Autor</th>
+                        <th>Priorita</th>
+                        <th>Stav</th>
+                        <th>Vytvořeno</th>
+                        <th>Akce</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in assigned %}
+                        <tr>
+                            <td><strong>#{{ ticket.pk }}</strong></td>
+                            <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis;">{{ ticket.title }}</td>
+                            <td>{{ ticket.created_by.username }}</td>
+                            <td><span class="badge priority-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span></td>
+                            <td><span class="badge status-{{ ticket.status }}">{{ ticket.get_status_display }}</span></td>
+                            <td>{{ ticket.created_at|date:"d.m.Y" }}</td>
+                            <td>
+                                <a href="/tickets/{{ ticket.pk }}/" class="btn btn-secondary btn-sm">Detail</a>
+                                <a href="/tickets/{{ ticket.pk }}/edit/" class="btn btn-secondary btn-sm">Upravit</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>Žádné přiřazené tikety</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Performance -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Vaší výkon</h3>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px;">
+        <div style="padding: 16px; background: var(--bg); border-radius: 8px;">
+            <p style="margin: 0 0 4px; font-size: 12px; color: #636e72; text-transform: uppercase;">Podíl vyřešení</p>
+            <h3 style="margin: 0; color: var(--primary);">
+                {% if assigned %}
+                    {{ resolved|add:open|default:0 }}
+                {% else %}
+                    0
+                {% endif %}
+            </h3>
+        </div>
+    </div>
+</div>
+{% endblock %}

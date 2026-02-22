@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Helpdesk</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amulya:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --primary:#6C5CE7;
+      --accent:#FF7675;
+      --secondary:#55E6C1;
+      --dark:#2F3640;
+      --bg:#f7f7fb;
+    }
+    body{
+      margin:0;
+      font-family:"Amulya", Inter, system-ui, sans-serif;
+      background:var(--bg);
+      color:var(--dark);
+    }
+    .hero{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:48px 20px;
+    }
+    .card{
+      max-width:720px;
+      width:100%;
+      background:white;
+      border-radius:16px;
+      padding:32px;
+      box-shadow:0 10px 30px rgba(0,0,0,0.08);
+      border:1px solid #ececf5;
+    }
+    .badge{
+      display:inline-block;
+      padding:6px 12px;
+      border-radius:999px;
+      background:linear-gradient(90deg, var(--primary), var(--secondary));
+      color:white;
+      font-weight:600;
+      font-size:12px;
+      letter-spacing:.5px;
+    }
+    h1{
+      margin:16px 0 8px;
+      color:var(--primary);
+      font-size:36px;
+    }
+    p{ margin:0 0 16px; line-height:1.6; }
+    .actions{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:16px;
+    }
+    .btn{
+      padding:12px 18px;
+      border-radius:10px;
+      border:0;
+      font-weight:600;
+      cursor:pointer;
+      text-decoration:none;
+      display:inline-block;
+    }
+    .btn-primary{ background:var(--accent); color:white; }
+    .btn-secondary{ background:var(--primary); color:white; }
+    .links{ margin-top:12px; font-size:14px; }
+    .links a{ color:var(--primary); text-decoration:none; margin-right:12px; }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <div class="card">
+      <span class="badge">HELPDESK</span>
+      <h1>Django Helpdesk</h1>
+      <p>Rychlé tiketování pro klienty, techniky i adminy. Moderní UI, REST API a auditní historie.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/admin/">Admin panel</a>
+        <a class="btn btn-secondary" href="/api/">API</a>
+      </div>
+      <div class="links">
+        <a href="/api/auth/login">/api/auth/login</a>
+        <a href="/api/tickets">/api/tickets</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

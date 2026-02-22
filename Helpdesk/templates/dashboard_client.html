@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Klient{% endblock %}
+
+{% block content %}
+<h1 style="color: var(--primary); margin-bottom: 24px;">Můj Dashboard</h1>
+
+<!-- Stats -->
+<div class="grid grid-2">
+    <div class="card" style="border-left: 4px solid #0984e3;">
+        <p style="margin: 0; color: #636e72; font-size: 14px;">Otevřené tikety</p>
+        <h2 style="margin: 8px 0 0; color: #0984e3; font-size: 36px;">{{ open_count }}</h2>
+    </div>
+
+    <div class="card" style="border-left: 4px solid var(--secondary);">
+        <p style="margin: 0; color: #636e72; font-size: 14px;">Celkem tiketů</p>
+        <h2 style="margin: 8px 0 0; color: var(--secondary); font-size: 36px;">{{ tickets.count }}</h2>
+    </div>
+</div>
+
+<!-- Latest tickets -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Moje poslední tikety</h3>
+        <a href="/tickets/" class="btn btn-secondary btn-sm">Zobrazit všechny</a>
+    </div>
+
+    {% if tickets %}
+        <div style="overflow-x: auto;">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Název</th>
+                        <th>Priorita</th>
+                        <th>Stav</th>
+                        <th>Vytvořeno</th>
+                        <th>Akce</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in tickets %}
+                        <tr>
+                            <td><strong>#{{ ticket.pk }}</strong></td>
+                            <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis;">{{ ticket.title }}</td>
+                            <td><span class="badge priority-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span></td>
+                            <td><span class="badge status-{{ ticket.status }}">{{ ticket.get_status_display }}</span></td>
+                            <td>{{ ticket.created_at|date:"d.m.Y" }}</td>
+                            <td><a href="/tickets/{{ ticket.pk }}/" class="btn btn-secondary btn-sm">Detail</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>Zatím nemáte žádné tikety</p>
+            <a href="/tickets/create/" class="btn btn-primary">Vytvořit první tiket</a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Info -->
+<div class="card" style="margin-top: 24px; background: linear-gradient(135deg, rgba(108, 92, 231, 0.05), rgba(85, 230, 193, 0.05));">
+    <h3 style="color: var(--primary); margin-top: 0;">ℹ️ Potřebujete nahlásit problém?</h3>
+    <p>Vytvořte nový tiket pomocí tlačítka níže. Naš technický tým se vám ozveme co nejdříve.</p>
+    <a href="/tickets/create/" class="btn btn-primary">+ Nový tiket</a>
+</div>
+{% endblock %}

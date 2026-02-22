@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<h1 style="color: var(--primary); margin-bottom: 24px;">Admin Dashboard</h1>
+
+<!-- Stats -->
+<div class="grid grid-2">
+    <div class="card" style="border-left: 4px solid var(--primary);">
+        <p style="margin: 0; color: #636e72; font-size: 14px;">Celkem tiketů</p>
+        <h2 style="margin: 8px 0 0; color: var(--primary); font-size: 36px;">{{ total_tickets }}</h2>
+    </div>
+
+    <div class="card" style="border-left: 4px solid #0984e3;">
+        <p style="margin: 0; color: #636e72; font-size: 14px;">Otevřené</p>
+        <h2 style="margin: 8px 0 0; color: #0984e3; font-size: 36px;">{{ open_tickets }}</h2>
+    </div>
+
+    <div class="card" style="border-left: 4px solid #fdcb6e;">
+        <p style="margin: 0; color: #636e72; font-size: 14px;">Přiřazené</p>
+        <h2 style="margin: 8px 0 0; color: #fdcb6e; font-size: 36px;">{{ assigned_tickets }}</h2>
+    </div>
+
+    <div class="card" style="border-left: 4px solid var(--secondary);">
+        <p style="margin: 0; color: #636e72; font-size: 14px;">Vyřešené</p>
+        <h2 style="margin: 8px 0 0; color: var(--secondary); font-size: 36px;">{{ resolved_tickets }}</h2>
+    </div>
+</div>
+
+<!-- Správa -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Správa systému</h3>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+        <a href="/admin/tickets/ticket/" class="btn btn-primary" target="_blank">Správa tiketů</a>
+        <a href="/admin/users/user/" class="btn btn-primary" target="_blank">Správa uživatelů</a>
+        <a href="/admin/tickets/category/" class="btn btn-primary" target="_blank">Kategorie</a>
+        <a href="/admin/tickets/ticketmessage/" class="btn btn-primary" target="_blank">Zprávy</a>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Rychlé akce</h3>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+        <a href="/tickets/" class="btn btn-secondary">Zobrazit všechny tikety</a>
+        <a href="/tickets/create/" class="btn btn-secondary">Vytvořit tiket</a>
+        <a href="/admin/" class="btn btn-secondary">Django Admin Panel</a>
+    </div>
+</div>
+
+<!-- Info -->
+<div class="card" style="margin-top: 24px; background: linear-gradient(135deg, rgba(108, 92, 231, 0.05), rgba(85, 230, 193, 0.05));">
+    <h3 style="color: var(--primary); margin-top: 0;">🛠️ Administrace</h3>
+    <p>Tento dashboard vám poskytuje rychlý přehled o stavu systému. Detailnější správu najdete v <a href="/admin/" target="_blank" style="color: var(--primary); font-weight: 600; text-decoration: none;">Django Admin panelu</a>.</p>
+    <ul style="margin: 0; padding-left: 20px; color: #636e72;">
+        <li>Správa uživatelů a jejich rolí</li>
+        <li>Vytváření a úprava kategorií</li>
+        <li>Sledování výkonu tiketů a techniků</li>
+    </ul>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Kategorie{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px;">
+    <h1>Správa Kategorií</h1>
+    <p style="color: #636e72; margin-bottom: 24px;">Přehled všech dostupných kategorií ticketů.</p>
+
+    {% if categories %}
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="border-bottom: 2px solid var(--border); text-align: left;">
+                    <th style="padding: 12px; font-weight: 600;">Název</th>
+                    <th style="padding: 12px; font-weight: 600;">Popis</th>
+                    <th style="padding: 12px; font-weight: 600;">Stav</th>
+                    <th style="padding: 12px; font-weight: 600;">Tikety</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for category in categories %}
+                    <tr style="border-bottom: 1px solid var(--border);">
+                        <td style="padding: 12px; font-weight: 600;">{{ category.name }}</td>
+                        <td style="padding: 12px; color: #636e72;">{{ category.description|truncatewords:10 }}</td>
+                        <td style="padding: 12px;">
+                            <span style="padding: 4px 12px; border-radius: 4px; font-size: 12px; font-weight: 600; 
+                                         background: {% if category.is_active %}var(--secondary){% else %}var(--border){% endif %};
+                                         color: {% if category.is_active %}white{% else %}#636e72{% endif %};">
+                                {% if category.is_active %}AKTIVNÍ{% else %}NEAKTIVNÍ{% endif %}
+                            </span>
+                        </td>
+                        <td style="padding: 12px; text-align: right;">{{ category.tickets.count }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div style="text-align: center; padding: 40px; color: #636e72;">
+            <p>Žádné kategorie nejsou dostupné.</p>
+            <p style="font-size: 14px;">Přejděte do <a href="/admin/" style="color: var(--primary);">Django Admin</a> pro vytvoření nových kategorií.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
